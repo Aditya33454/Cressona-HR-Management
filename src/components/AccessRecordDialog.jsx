@@ -1,3 +1,5 @@
+// Presents the form for assigning an application, role, permission level, and review dates to an employee.
+// Derives an application code from its selected name and submits the completed access record to its caller.
 import { useState } from "react";
 import { X } from "lucide-react";
 import { accessFields } from "../data/employeeProfile.js";

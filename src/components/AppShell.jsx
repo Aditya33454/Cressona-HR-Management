@@ -1,3 +1,5 @@
+// Builds the shared application frame: sidebar navigation, global search, theme switch, and page outlet.
+// Keeps navigation and appearance preferences in local storage and shows the pending FMLA indicator.
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CircleUserRound, FileClock, Menu, Moon, ShieldCheck, Sun, UsersRound, X } from "lucide-react";

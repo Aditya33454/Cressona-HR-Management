@@ -1,3 +1,5 @@
+// Centralizes semantic SCSS variables for surfaces, text, borders, typography, and breakpoints.
+// Exposes shared focus and surface mixins so components use consistent theme-aware styling.
 $page: var(--theme-c-111214);
 $sidebar: var(--theme-c-151619);
 $surface: var(--theme-c-191a1e);

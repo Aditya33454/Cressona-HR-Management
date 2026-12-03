@@ -1,3 +1,5 @@
+// Defines shared presentation components used throughout the HR application.
+// Includes page headers, buttons, KPI cards, status pills, employee cells, and register tables.
 import { ArrowDownToLine, ArrowUpRight, Plus, Search, Upload } from "lucide-react";
 
 export function PageHeader({ eyebrow, title, subtitle, actions }) {

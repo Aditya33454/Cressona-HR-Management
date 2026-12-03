@@ -1,3 +1,5 @@
+// Provides the STD overview, claim register, Prudential validation queue, and notification views.
+// Calculates four-, five-, and six-month milestones and tracks letter previews and LTD transitions.
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowDownToLine, CalendarClock, Check, ChevronDown, ChevronUp, Clock3, FileText, Mail, Plus, Printer, Search, ShieldCheck, X } from "lucide-react";
@@ -77,6 +79,7 @@ function addMonths(dateString, months) {
   const targetMonthIndex = month - 1 + months;
   const targetYear = year + Math.floor(targetMonthIndex / 12);
   const normalizedMonth = ((targetMonthIndex % 12) + 12) % 12;
+  // Keep the original day when possible, but clamp dates such as the 31st to the target month's final day.
   const lastDay = new Date(targetYear, normalizedMonth + 1, 0).getDate();
   return `${targetYear}-${String(normalizedMonth + 1).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
 }
@@ -108,6 +111,7 @@ function statusOf(record) {
 }
 
 function milestones(record) {
+  // The transition point is six calendar months after leave start; it is not a fixed-day duration.
   const start = startDateOf(record);
   return {
     fourMonths: addMonths(start, 4),
@@ -117,6 +121,7 @@ function milestones(record) {
 }
 
 function isPendingValidation(record) {
+  // Imported Prudential cases remain in the review queue until explicitly marked validated.
   return record.validationRequired === true
     || (record.source?.toLowerCase().includes("prudential") && record.validationStatus !== "Validated");
 }

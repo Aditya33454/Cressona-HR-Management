@@ -1,3 +1,5 @@
+// Renders add-record dialogs from the field configuration supplied by each module.
+// Applies module defaults and recalculates STD milestones or LTD reminder dates as dates change.
 import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "./Primitives.jsx";
@@ -9,6 +11,7 @@ function addMonths(dateString, months) {
   const targetMonth = month - 1 + months;
   const targetYear = year + Math.floor(targetMonth / 12);
   const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+  // Clamp month-end dates (for example, Jan 31 + 1 month) to the last valid target-month day.
   const finalDay = Math.min(day, new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate());
   return `${targetYear}-${String(normalizedMonth + 1).padStart(2, "0")}-${String(finalDay).padStart(2, "0")}`;
 }
@@ -46,6 +49,7 @@ export default function RecordDialog({ module, config, employees, initialValues,
   }, [onClose]);
 
   useEffect(() => {
+    // Keep derived milestones in sync with the editable start dates rather than accepting manual values.
     if (module === "std" && values.leaveStart) {
       setValues((current) => ({
         ...current,

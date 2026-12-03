@@ -1,3 +1,5 @@
+// Presents employees as searchable cards or a table with department, manager, supervisor, and other filters.
+// Maintains URL/state-backed navigation so directory filters can be restored after viewing maintenance records.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { ArrowDownToLine, Building2, ChevronLeft, ChevronRight, LayoutGrid, List, MapPin, Search, UsersRound } from "lucide-react";

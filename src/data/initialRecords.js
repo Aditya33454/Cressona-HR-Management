@@ -1,3 +1,5 @@
+// Holds the sample workforce, access assignments, FMLA/STD/LTD cases, and default LTD calculation rule.
+// Defines module form/table metadata, the localStorage key, and sequential leave-case ID generation.
 export const STORAGE_KEY = "Cressona-hr-records-v2";
 
 export const initialRecords = {
@@ -180,6 +182,7 @@ export const moduleConfig = {
 export function newRecordId(module, records) {
   const prefix = { fmla: "FMLA", std: "STD", ltd: "LTD" }[module];
   if (!prefix) return "";
+  // Use the largest existing numeric suffix so deleted IDs are not reused.
   const highest = records[module].reduce((max, record) => {
     const number = Number(record.id?.split("-")[1]);
     return Number.isFinite(number) ? Math.max(max, number) : max;

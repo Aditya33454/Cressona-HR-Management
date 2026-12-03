@@ -1,3 +1,5 @@
+// Implements the shared case-register experience used by the legacy FMLA, STD, and LTD module routes.
+// Supplies common statistics, record forms, review actions, workflow panels, and filtered CSV exports.
 import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { CalendarClock, CheckCircle2, ClipboardList, FileClock, FileText, Mail, ShieldAlert, UsersRound } from "lucide-react";

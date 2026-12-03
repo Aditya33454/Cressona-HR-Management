@@ -1,3 +1,5 @@
+// Owns shared employee, leave-case, and access-record state for every route.
+// Loads demo/localStorage data, normalizes employee profiles, and persists updates in this browser.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { initialRecords, STORAGE_KEY } from "../data/initialRecords.js";
 
@@ -5,6 +7,7 @@ const RecordsContext = createContext(null);
 
 function completeEmployeeProfiles(records) {
   records.employees = records.employees.map((employee) => {
+    // Backfill newly introduced employee fields from the sample schema without overwriting saved values.
     const defaults = initialRecords.employees.find((record) => record.id === employee.id);
     const merged = defaults ? { ...defaults, ...employee } : employee;
     if (merged.status === "On leave") merged.status = "LOA";
@@ -19,6 +22,7 @@ function readRecords() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return completeEmployeeProfiles(structuredClone(initialRecords));
     const parsed = JSON.parse(saved);
+    // Load each known collection independently so a partial/older save retains defaults for missing modules.
     const loaded = Object.fromEntries(
       Object.keys(initialRecords).map((key) => [
         key,
@@ -73,6 +77,7 @@ export function RecordsProvider({ children }) {
 
   const importEmployees = useCallback((employees) => {
     setRecords((current) => {
+      // Match IDs case-insensitively; merge imports over existing profiles so omitted columns keep their saved values.
       const byId = new Map(current.employees.map((employee) => [employee.id.toLowerCase(), employee]));
       employees.forEach((employee) => {
         const incoming = employee.status === "On leave" ? { ...employee, status: "LOA" } : employee;

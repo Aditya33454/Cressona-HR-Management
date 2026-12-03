@@ -1,3 +1,5 @@
+// Provides search-first employee maintenance with editable identity, contact, organization, and comments sections.
+// Supports adding employees, UKG CSV import, record export, draft changes, and confirmed saves.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowDownToLine, ArrowLeft, Search, UsersRound, X } from "lucide-react";
@@ -65,6 +67,7 @@ function exportEmployee(employee) { // to download emp profile
 
 function getDraftValues(employee) { //to never actaul record directly , instead save as draft and update then 
   if (!employee) return {};
+  // Present legacy schema aliases in the form's canonical fields without mutating the stored record.
   return {
     ...employee,
     shiftTitle: employee.shiftTitle || employee.shift || "",
@@ -74,6 +77,7 @@ function getDraftValues(employee) { //to never actaul record directly , instead 
 }
 
 function getEditableFieldValue(draft, field) { // fixes feild mapping (used when database is connected so that no can can go wrong or we can see the actaul error )
+  // These UI fields may be stored under older profile names; read either representation consistently.
   if (field.name === "departmentPosition") return draft.departmentPosition || draft.positionTitle || "";
   if (field.name === "jobCode") return draft.jobCode || "";
   if (field.name === "payGrade") return draft.payGrade || "";
@@ -104,6 +108,7 @@ export default function EmployeeMaintenancePage() {
   );
   const savedDraft = useMemo(() => getDraftValues(employee), [employee]);// current saved version 
   const hasUnsavedChanges = Boolean(employee) && maintenanceFields.some((field) => ( // this function is for saved chnages if there is any change the chnage button will be visible 
+    // Compare normalized display values so aliases and null/empty values do not create false edits.
     String(getEditableFieldValue(draft, field) ?? "") !== String(getEditableFieldValue(savedDraft, field) ?? "")
   ));
   const employeeMatches = useMemo( // serach filter for with local storage data or cache upto 7 results
@@ -155,6 +160,7 @@ export default function EmployeeMaintenancePage() {
 
   function handleSave() {// when user clicks on the save changes button, update the employee record with the draft values and show a toast message
     try {
+      // Save only editable fields, then synchronize related schema aliases and audit metadata.
       const changes = Object.fromEntries(maintenanceFields
         .filter((field) => field.name !== "id")
         .map((field) => [field.name, getEditableFieldValue(draft, field)]));
@@ -235,6 +241,7 @@ export default function EmployeeMaintenancePage() {
     try {
       const imported = mapEmployeeCsv(await file.text());
       if (!imported.length) throw new Error("No valid employee rows were found.");
+      // Collapse duplicate IDs for the confirmation summary; the shared import action merges rows by employee ID.
       const uniqueImported = [...new Map(imported.map((record) => [record.id.toLowerCase(), record])).values()];
       const existingIds = new Set(records.employees.map((record) => record.id.toLowerCase()));
       const updateCount = uniqueImported.filter((record) => existingIds.has(record.id.toLowerCase())).length;

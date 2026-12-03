@@ -1,3 +1,5 @@
+// Creates the browser React root and mounts the full application.
+// The router and RecordsProvider wrap all pages so they share navigation and HR data.
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";

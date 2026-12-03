@@ -1,3 +1,5 @@
+// Defines the editable employee field groups and renders the profile/maintenance edit dialog.
+// Builds select options from known employee values while keeping identity and profile modes consistent.
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { profileEditFields } from "../data/employeeProfile.js";

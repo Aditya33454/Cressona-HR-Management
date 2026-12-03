@@ -1,4 +1,6 @@
-function parseCsv(text) {
+// Converts UKG-exported CSV text into employee objects accepted by the employee store.
+// Supports quoted CSV fields, header aliases, required-field checks, and UKG sync metadata defaults.
+function parseCsv(text) { // Split rows only outside quoted fields and turn doubled quotes into literal quotes.
   const rows = [];
   let row = [];
   let field = "";
@@ -31,6 +33,7 @@ function parseCsv(text) {
 export function mapEmployeeCsv(text) {
   const [headerRow, ...rows] = parseCsv(text);
   if (!headerRow || rows.length === 0) throw new Error("The CSV is empty or has no employee rows.");
+  // Accept common UKG/export header labels while keeping the resulting record keys consistent.
   const aliases = {
     employeeid: "id",
     id: "id",
@@ -114,6 +117,7 @@ export function mapEmployeeCsv(text) {
     access: "access",
     systemaccess: "access",
   };
+  // Normalize common UKG header variations first, then map only recognized columns onto the employee schema.
   const columns = headerRow.map((header) => aliases[header.trim().toLowerCase().replace(/[\s_-]+/g, "")]);
   if ((!columns.includes("id") && !columns.includes("employeeNumber")) ||
       (!columns.includes("name") && !(columns.includes("firstName") && columns.includes("lastName")))) {
@@ -125,13 +129,14 @@ export function mapEmployeeCsv(text) {
       if (column && row[index] !== undefined) employee[column] = row[index].trim();
     });
     if (!employee.name) {
-      employee.name = employee.preferredName || [employee.firstName, employee.lastName].filter(Boolean).join(" ");
+      employee.name = employee.preferredName || [employee.firstName, employee.lastName].filter(Boolean).join(" ");// If the name is not provided, construct it from the preferred name or first and last names.
     }
     if (!employee.id) employee.id = employee.employeeNumber;
-    if (!employee.employeeNumber && employee.id) employee.employeeNumber = employee.id.replace(/\D/g, "");
-    if (!employee.fullLegalName && employee.firstName && employee.lastName) {
+    if (!employee.employeeNumber && employee.id) employee.employeeNumber = employee.id.replace(/\D/g, "");// If the employee number is not provided, extract it from the ID by removing non-digit characters.
+    if (!employee.fullLegalName && employee.firstName && employee.lastName) {// If the full legal name is not provided, construct it from the first, middle, and last names.
       employee.fullLegalName = [employee.firstName, employee.middleName, employee.lastName].filter(Boolean).join(" ");
     }
+    // Mark imported rows as UKG-synced unless the CSV supplied explicit source/audit metadata.
     const syncedAt = new Date().toISOString().slice(0, 10);
     employee.sourceSystem ||= "UKG";
     employee.sourceRecordId ||= `UKG-${employee.employeeNumber || employee.id}`;

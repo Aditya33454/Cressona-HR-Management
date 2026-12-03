@@ -1,3 +1,5 @@
+// Creates a printable/downloadable text preview for an employee's four-month STD milestone.
+// The generated content is a draft only; this component does not send email or create a PDF.
 import { useEffect } from "react";
 import { Download, X } from "lucide-react";
 import { Button } from "./Primitives.jsx";

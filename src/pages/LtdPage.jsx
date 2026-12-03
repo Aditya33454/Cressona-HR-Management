@@ -1,3 +1,5 @@
+// Provides the LTD dashboard, manual case register, exhaustion alerts, and calculation-rule management.
+// Calculates exhaustion from STD start dates using the active seniority rule stored with each case.
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowDownToLine, CalendarClock, Check, ChevronDown, ChevronUp, Clock3, FileText, Mail, Plus, Printer, Search, Settings2, ShieldCheck, X } from "lucide-react";
@@ -87,11 +89,13 @@ function completedYears(from, through) {
   const end = new Date(`${through}T00:00:00`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return null;
   let years = end.getFullYear() - start.getFullYear();
+  // Subtract one until the anniversary date has passed; seniority is completed years, not year-number difference.
   if (end.getMonth() < start.getMonth() || (end.getMonth() === start.getMonth() && end.getDate() < start.getDate())) years--;
   return years;
 }
 
 function getStdStart(employeeId, stdRecords) {
+  // Prefer the latest qualifying STD case when an employee has multiple historical claims.
   const matches = stdRecords.filter((record) => record.employeeId === employeeId
     && ["Approved", "Active", "Extended", "Returned to Work"].includes(record.status)
     && (record.startDate || record.leaveStart));
@@ -107,6 +111,7 @@ function recordDates(record) {
   const referenceDate = ltdStartDate;
   const seniorityYears = completedYears(seniorityDate, referenceDate);
   const rules = record.rules || [];
+  // Rules are stored on the case as a calculation snapshot; both seniority bounds are inclusive.
   const rule = seniorityYears === null ? null : rules.find((item) => item.active !== false
     && seniorityYears >= Number(item.minSeniorityYears)
     && (item.maxSeniorityYears === "" || item.maxSeniorityYears === null || item.maxSeniorityYears === undefined || seniorityYears <= Number(item.maxSeniorityYears)));
@@ -117,6 +122,7 @@ function recordDates(record) {
     seniorityYears,
     rule,
     appliedRule: rule?.ruleName || "",
+    // The selected duration is applied to the STD claim start, while eligibility uses seniority at LTD start.
     formula: rule && stdStartDate ? `${stdStartDate} + ${rule.durationMonths} months` : "",
     exhaustionDate: rule ? addMonths(stdStartDate, Number(rule.durationMonths)) : "",
   };

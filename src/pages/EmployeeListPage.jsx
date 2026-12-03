@@ -1,3 +1,5 @@
+// Provides the operational employee-management table under Employee Master > View List.
+// Includes sorting, filters, bulk selection, CSV export, employee navigation, and access governance reports.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useOutletContext, useSearchParams } from "react-router-dom";
 import { ArrowDownToLine, ArrowUpDown, Building2, CircleCheck, ChevronLeft, ChevronRight, CircleAlert, ShieldCheck, UserRound, UsersRound } from "lucide-react";
@@ -8,11 +10,11 @@ import { Button, PageHeader, PersonCell, StatGrid, StatusPill, SystemBanner } fr
 
 const config = moduleConfig["employees"];
 
-function formatDate(value) {
+function formatDate(value) { // Format a date string (YYYY-MM-DD) as "MMM DD, YYYY" for display in the employee list table.
   if (!value) return "—";
-  const date = new Date(`${value}T12:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" }).format(date);
+  const date = new Date(`${value}T12:00:00`);// Use noon to avoid timezone issues that could shift the date to the previous day.
+  if (Number.isNaN(date.getTime())) return value;// If the date is invalid, return the original value.
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" }).format(date);// Format the date as "MMM DD, YYYY" (e.g., "Jan 01, 2020").
 }
 
 function downloadCsv(records, columns, scope, allEmployees) {
@@ -38,13 +40,13 @@ function downloadCsv(records, columns, scope, allEmployees) {
   return true;
 }
 
-export default function EmployeePage() {
-  const { records } = useRecords();
-  const { search } = useOutletContext();
-  const routeLocation = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const restoredListState = routeLocation.state?.employeeListState;
-  const [statusFilter, setStatusFilter] = useState(() => restoredListState?.statusFilter || "");
+export default function EmployeePage() { 
+  const { records } = useRecords();// Access the employee records from the global state using the custom hook.
+  const { search } = useOutletContext();// Access the current search term from the parent context, which is used to filter the employee list.
+  const routeLocation = useLocation();//
+  const [searchParams, setSearchParams] = useSearchParams();// Access the URL search parameters, which can be used to manage state like filters and selections in the employee list.
+  const restoredListState = routeLocation.state?.employeeListState; 
+  const [statusFilter, setStatusFilter] = useState(() => restoredListState?.statusFilter || "");// Initialize the status filter state, restoring it from the previous state if available, or defaulting to an empty string (no filter).
   const [departmentFilter, setDepartmentFilter] = useState(() => restoredListState?.departmentFilter || "");
   const [locationFilter, setLocationFilter] = useState(() => restoredListState?.locationFilter || "");
   const [jobTitleFilter, setJobTitleFilter] = useState(() => restoredListState?.jobTitleFilter || "");
@@ -54,18 +56,18 @@ export default function EmployeePage() {
   const [page, setPage] = useState(() => restoredListState?.page || 1);
   const [selectedEmployeeIds, setSelectedEmployeeIds] = useState(() => new Set(restoredListState?.selectedEmployeeIds || []));
   const [visibleColumnKeys, setVisibleColumnKeys] = useState(() => new Set(restoredListState?.visibleColumnKeys || ["id", "firstName", "lastName", "department", "jobTitle", "manager", "location", "status", "hireDate", "email"]));
-  const pageSize = 10;
+  const pageSize = 10; // Define the number of employees to display per page.
   const employees = records.employees;
   const matchingIds = useMemo(() => new Set(
-    getEmployeeSearchMatches(employees, search).map((match) => match.employee.id),
+    getEmployeeSearchMatches(employees, search).map((match) => match.employee.id),// Use the utility function to get the IDs of employees that match the current search term, and store them in a Set for efficient lookup.
   ), [employees, search]);
-  const filtered = useMemo(() => employees
+  const filtered = useMemo(() => employees// Filter the employees based on the search matches and the current filter criteria (status, department, location, job title), and then sort them according to the current sort state.
     .filter((employee) => matchingIds.has(employee.id)
       && (!statusFilter || employee.status === statusFilter)
       && (!departmentFilter || employee.department === departmentFilter)
       && (!locationFilter || (employee.location || employee.plant) === locationFilter)
       && (!jobTitleFilter || (employee.jobTitle || employee.positionTitle) === jobTitleFilter))
-    .sort((left, right) => {
+    .sort((left, right) => {// Sort the filtered employees based on the current sort key and direction. If sorting by manager, it retrieves the manager's name for comparison; otherwise, it compares the values of the specified key directly.
     const leftValue = sort.key === "manager" ? employees.find((candidate) => candidate.id === left.managerEmployeeId)?.name || left.managerName || "" : left[sort.key] || "";
     const rightValue = sort.key === "manager" ? employees.find((candidate) => candidate.id === right.managerEmployeeId)?.name || right.managerName || "" : right[sort.key] || "";
     const comparison = String(leftValue).localeCompare(String(rightValue), undefined, { numeric: true, sensitivity: "base" });
@@ -87,9 +89,9 @@ export default function EmployeePage() {
     scrollY: window.scrollY,
   };
 
-  useEffect(() => {
-    if (!selectAllRequested) return;
-    const previous = selectedEmployeeIds;
+  useEffect(() => { 
+    if (!selectAllRequested) return;// If the "selectAll" parameter is not present in the URL, do nothing.
+    const previous = selectedEmployeeIds;// Store the current selection of employee IDs before making changes, so that it can be restored if the user undoes the action.
     setSelectedEmployeeIds(new Set(filtered.map((employee) => employee.id)));
     notify(`Selected all ${filtered.length} employees matching the current search and filters.`, () => setSelectedEmployeeIds(previous));
     const nextParams = new URLSearchParams(searchParams);
@@ -98,8 +100,8 @@ export default function EmployeePage() {
   }, [filtered, searchParams, selectAllRequested, setSearchParams]);
 
   useEffect(() => {
-    if (!restoredListState) return undefined;
-    const frame = window.requestAnimationFrame(() => window.scrollTo(0, restoredListState.scrollY || 0));
+    if (!restoredListState) return undefined;// If there is no restored state, do nothing.
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, restoredListState.scrollY || 0));// Use requestAnimationFrame to scroll the window to the saved scroll position from the restored state, ensuring that the scroll happens after the DOM has been updated.
     return () => window.cancelAnimationFrame(frame);
   }, []);
   const activeCount = employees.filter((employee) => employee.status === "Active").length;
@@ -112,18 +114,18 @@ export default function EmployeePage() {
     toastTimer.current = window.setTimeout(() => setToast(null), onUndo ? 6500 : 3500);
   }
 
-  const listColumns = [
+  const listColumns = [ // Define the columns to display in the employee list table, including the key used for sorting and the label displayed in the table header.
     ["id", "Employee ID"], ["firstName", "First Name"], ["lastName", "Last Name"],
     ["department", "Department"], ["jobTitle", "Job Title"], ["manager", "Manager"],
     ["location", "Location"], ["status", "Status"], ["hireDate", "Date of Hire"], ["email", "Work Email"],
   ];
 
-  function toggleSort(key) {
+  function toggleSort(key) {// Toggle the sorting of the employee list based on the specified key. If the current sort key is the same as the new key, it toggles the direction between ascending and descending; otherwise, it sets the direction to ascending for the new key. It also resets the current page to 1 to ensure that the user sees the first page of results after changing the sort order.
     setSort((current) => ({ key, direction: current.key === key && current.direction === "asc" ? "desc" : "asc" }));
     setPage(1);
   }
 
-  function handleExport(recordsToExport = filtered, scope = "filtered") {
+  function handleExport(recordsToExport = filtered, scope = "filtered") {// Handle the export of employee records to a CSV file. It checks if there are any records to export and notifies the user if there are none. If there are records, it attempts to generate and download the CSV file using the `downloadCsv` function, and notifies the user of the success or failure of the export operation.
     const description = scope === "selected" ? "selected employee records" : "filtered employee records";
     if (!recordsToExport.length) {
       notify(`Export unavailable: there are no ${description} to export.`);
@@ -138,7 +140,7 @@ export default function EmployeePage() {
     }
   }
 
-  function toggleEmployeeSelection(employeeId) {
+  function toggleEmployeeSelection(employeeId) { // Toggle the selection of an individual employee by their ID. If the employee is already selected, it removes them from the selection; if they are not selected, it adds them to the selection. This function updates the `selectedEmployeeIds` state accordingly. 
     setSelectedEmployeeIds((current) => {
       const next = new Set(current);
       if (next.has(employeeId)) next.delete(employeeId);

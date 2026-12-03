@@ -1,3 +1,5 @@
+// Displays one employee's detailed profile, grouped by the fields defined in employeeProfile.js.
+// Supports profile edits and review of employee-linked application access.
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CircleAlert, Edit3 } from "lucide-react";

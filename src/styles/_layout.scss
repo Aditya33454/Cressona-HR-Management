@@ -1,3 +1,5 @@
+// Styles the overall two-column application frame, sidebar, navigation, and top bar.
+// Contains responsive layout rules for collapsed navigation and smaller screens.
 @use "tokens" as *;
 
 .app-shell { display: flex; min-height: 100vh; }

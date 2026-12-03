@@ -1,3 +1,5 @@
+// Provides the FMLA overview, case register, validation queue, and notification views.
+// Handles case entry, review state, employee-linked details, filtering, and CSV/print exports.
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowDownToLine, CalendarDays, Check, ChevronDown, ChevronUp, Clock3, FileText, Mail, Plus, Printer, Search, ShieldCheck, X } from "lucide-react";

@@ -1,3 +1,5 @@
+// Defines the URL map for the HR application, including employee, FMLA, STD, and LTD pages.
+// The root and unknown URLs return users to the Employee Master workforce dashboard.
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppShell from "./components/AppShell.jsx";
 import EmployeePage from "./pages/EmployeePage.jsx";

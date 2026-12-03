@@ -1,3 +1,5 @@
+// Establishes global typography, box sizing, page colors, and shared focus-visible behavior.
+// Includes reduced-motion support and the visually-hidden utility for accessible controls.
 @use "tokens" as *;
 
 :root {

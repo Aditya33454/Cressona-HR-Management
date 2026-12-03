@@ -1,3 +1,5 @@
+// Renders the Employee Master workforce dashboard with global search and filters.
+// It derives workforce, leave, disability, organization, trends, and compliance summaries from shared records.
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import {
@@ -83,6 +85,7 @@ function rangeContains(value, start, end) {
   if (!start && !end) return true;
   const date = validDate(value);
   if (!date) return false;
+  // Date-only values are parsed at local midnight so inclusive filter bounds include the selected days.
   const stamp = date.getTime();
   return (!start || stamp >= validDate(start).getTime())
     && (!end || stamp <= validDate(end).getTime());
@@ -140,6 +143,7 @@ function FilterSelect({ label, value, options, onChange }) {
 }
 
 function HorizontalBars({ rows, emptyMessage = "No data available." }) {
+  // Scale every bar against the largest visible category; a small minimum keeps zero/tiny values legible.
   const maximum = Math.max(1, ...rows.map(([, count]) => count));
   if (!rows.length) return <p className="workforce-empty">{emptyMessage}</p>;
   return (
@@ -158,6 +162,7 @@ function HorizontalBars({ rows, emptyMessage = "No data available." }) {
 function DonutChart({ title, rows }) {
   const total = rows.reduce((sum, [, count]) => sum + count, 0);
   let cursor = 0;
+  // Convert each category into a cumulative percentage interval for the CSS conic-gradient.
   const segments = rows.map(([label, count], index) => {
     const start = cursor;
     cursor += total ? count / total * 100 : 0;
@@ -188,6 +193,7 @@ function TrendChart({ series, title }) {
   const height = 190;
   const padding = { top: 14, right: 12, bottom: 30, left: 28 };
   const values = series.flatMap(({ points }) => points.map((point) => point.value));
+  // Share one Y-axis scale across all series so their monthly counts are directly comparable.
   const max = Math.max(1, ...values);
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
@@ -279,6 +285,7 @@ export default function EmployeePage() {
       && rangeContains(employee.hireDate, dateFrom, dateTo);
   }), [employees, search, department, location, supervisor, manager, status, shift, dateFrom, dateTo]);
   const filteredEmployeeIds = useMemo(() => new Set(filteredEmployees.map((employee) => employee.id)), [filteredEmployees]);
+  // Apply the workforce selection to case records by employee ID, then apply the same date window to case start dates.
   const belongsToFilters = (record) => filteredEmployeeIds.has(record.employeeId)
     && rangeContains(recordStart(record), dateFrom, dateTo);
   const fmlaRecords = records.fmla.filter(belongsToFilters);
@@ -289,6 +296,7 @@ export default function EmployeePage() {
   const departments = countBy(filteredEmployees, (employee) => employee.department || "Unassigned");
   const allLocations = countBy(filteredEmployees, (employee) => employee.location || employee.plant || "Not specified");
   const locations = allLocations.length > 6
+    // Keep the donut readable by grouping all locations after the top five into one segment.
     ? [...allLocations.slice(0, 5), ["Other", allLocations.slice(5).reduce((sum, [, count]) => sum + count, 0)]]
     : allLocations;
   const shifts = countBy(filteredEmployees, (employee) => employee.shift || employee.shiftTitle || employee.scheduleType || "Not specified");
@@ -373,6 +381,7 @@ export default function EmployeePage() {
   )[0];
 
   const trends = useMemo(() => {
+    // Anchor the six displayed months to the selected end date (or today) and bucket events by calendar month.
     const ending = validDate(dateTo || today) || new Date();
     const months = Array.from({ length: MONTHS_TO_SHOW }, (_, index) => {
       const date = addMonths(new Date(ending.getFullYear(), ending.getMonth(), 1), index - MONTHS_TO_SHOW + 1);

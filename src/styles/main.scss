@@ -1,3 +1,5 @@
+// SCSS entry point imported by the React app.
+// Loads theme colors first, then global defaults, application layout, and reusable component styles.
 @use "theme-colors";
 @use "base";
 @use "layout";

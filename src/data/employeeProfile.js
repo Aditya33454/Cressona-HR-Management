@@ -1,3 +1,5 @@
+// Defines the employee profile's displayed sections and the fields allowed in profile-edit forms.
+// Also supplies application-access categories, form fields, and unique access-record ID generation.
 export const employeeSections = [
   {
     id: "employee-information",
