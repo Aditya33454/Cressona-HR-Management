@@ -27,7 +27,6 @@ function savePreference(key, value) {
 
 const navigation = [
   { key: "employees", label: "Employee Master", icon: UsersRound, children: [
-    { label: "Dashboard", path: "/employees" },
     { label: "View List", path: "/employees/list" },
     { label: "Employee Directory", path: "/employees/directory" },
     { label: "Employee Maintenance", path: "/employees/maintenance" },
