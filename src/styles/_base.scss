@@ -1,0 +1,54 @@
+@use "tokens" as *;
+
+:root {
+  color-scheme: dark;
+  font-family: $font-body;
+  color: $text;
+  background: $page;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: $page;
+  color: $text;
+  font-size: 13px;
+}
+
+button, input, select, textarea { font: inherit; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { @include focus-ring; }
+a { color: inherit; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { font-family: $font-display; }
+::selection { color: var(--theme-c-141518); background: var(--theme-c-d7d7d2); }
+
+.app-shell, .app-shell * {
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+.sidebar { transition: width .2s ease, flex-basis .2s ease, background-color .16s ease, border-color .16s ease, transform .2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

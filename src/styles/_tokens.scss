@@ -1,0 +1,31 @@
+$page: var(--theme-c-111214);
+$sidebar: var(--theme-c-151619);
+$surface: var(--theme-c-191a1e);
+$surface-raised: var(--theme-c-1e1f23);
+$surface-hover: var(--theme-c-25262a);
+$line: var(--theme-c-2b2c31);
+$line-soft: var(--theme-c-242529);
+$text: var(--theme-c-f0f0ef);
+$muted: var(--theme-c-929398);
+$subtle: var(--theme-c-686a70);
+$accent: var(--theme-c-deded9);
+$success: var(--theme-c-8bc4a7);
+$warning: var(--theme-c-d7b77d);
+$danger: var(--theme-c-d78a8a);
+$font-body: "DM Sans", "Segoe UI", sans-serif;
+$font-display: "Manrope", "Segoe UI", sans-serif;
+
+$breakpoint-tablet: 1050px;
+$breakpoint-mobile: 740px;
+$breakpoint-small: 390px;
+
+@mixin focus-ring {
+  outline: 2px solid var(--theme-c-d7d7d2);
+  outline-offset: 2px;
+}
+
+@mixin surface {
+  border: 1px solid $line;
+  border-radius: 5px;
+  background: $surface;
+}
