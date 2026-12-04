@@ -5,13 +5,16 @@
 .app-shell { display: flex; min-height: 100vh; }
 
 .sidebar {
-  position: relative;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   z-index: 10;
   width: 250px;
   flex: 0 0 250px;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
   border-right: 1px solid $line;
   background: $sidebar;
 }
@@ -69,7 +72,7 @@
 .brand-copy strong { overflow-wrap: anywhere; font-family: $font-display; font-size: 10px; line-height: 1.2; letter-spacing: -.3px; }
 .brand-copy small { color: $muted; font-size: 9px; letter-spacing: .8px; text-transform: uppercase; }
 .workspace-label { padding: 30px 24px 12px; color: $subtle; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
-.main-nav { display: grid; align-content: start; gap: 5px; padding: 0 12px; }
+.main-nav { min-height: 0; flex: 1; display: grid; align-content: start; gap: 5px; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px; }
 .nav-group { min-width: 0; }
 .nav-parent-row { min-width: 0; display: flex; align-items: stretch; gap: 3px; }
 .nav-submenu {

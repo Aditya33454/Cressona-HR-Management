@@ -522,7 +522,6 @@ export default function StdPage() {
       <PageHeader eyebrow="DISABILITY MANAGEMENT" title={title} subtitle={subtitle}
         actions={view === "notifications" ? null : <Button variant="primary" icon={Plus} onClick={openCreate}>New STD case</Button>} />
 
-      <div className="fmla-connection-note" role="note"><AlertTriangle size={15} /><span><strong>Prototype mode</strong> · Data is stored in this browser. Prudential email monitoring, PDF generation, secure document storage, and outbound email require backend integrations.</span></div>
       {storageError && <div className="fmla-error fmla-storage-error" role="alert">{storageError}</div>}
 
       {view === "overview" && <>

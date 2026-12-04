@@ -507,10 +507,6 @@ export default function FmlaPage() {
         actions={view !== "notifications" && <Button variant="primary" icon={Plus} onClick={openCreate}>New FMLA case</Button>}
       />
 
-      <div className="fmla-connection-note" role="note">
-        <AlertTriangle size={16} />
-        <span><strong>Prototype mode</strong> · Data is stored in this browser. Prudential email intake and secure document storage are not connected.</span>
-      </div>
       {storageError && <div className="fmla-error fmla-storage-error" role="alert">{storageError}</div>}
 
       {view === "overview" && <>

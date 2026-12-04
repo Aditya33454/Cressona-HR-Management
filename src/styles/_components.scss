@@ -462,9 +462,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .fmla-page { box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .fmla-page > * { box-sizing: border-box; min-width: 0; }
 .fmla-page > .page-heading { margin-bottom: 0; }
-.fmla-connection-note { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid $line; border-radius: 4px; background: $surface; color: $muted; font-size: 10px; line-height: 1.5; }
-.fmla-connection-note svg { flex: 0 0 auto; margin-top: 1px; color: $warning; }
-.fmla-connection-note strong { color: $text; }
 .fmla-page .stat-grid { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .fmla-page .stat-card { min-height: 88px; padding: 12px 14px; }
 .fmla-page .stat-value { margin-top: 7px; font-size: 22px; }

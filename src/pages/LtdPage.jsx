@@ -606,7 +606,6 @@ export default function LtdPage() {
     <section className="page-content module-page fmla-page ltd-page">
       <PageHeader eyebrow="DISABILITY MANAGEMENT" title={title} subtitle={subtitle}
         actions={view !== "alerts" && view !== "rules" ? <Button variant="primary" icon={Plus} onClick={openCreate}>New LTD case</Button> : null} />
-      <div className="fmla-connection-note" role="note"><AlertTriangle size={15} /><span><strong>Manual LTD records</strong> · No Prudential email ingestion. Reminder emails are prepared in this browser; reliable scheduled delivery requires a backend service.</span></div>
       {storageError && <div className="fmla-error fmla-storage-error" role="alert">{storageError}</div>}
 
       {view === "overview" && <>
