@@ -26,7 +26,7 @@ function subtractDays(dateString, days) {
 
 export default function RecordDialog({ module, config, employees, initialValues, onClose, onSubmit }) {
   const initialForm = useMemo(() => {
-    const values = Object.fromEntries(config.fields.map((field) => [field.name, initialValues?.[field.name] ?? ""]));
+    const values = Object.fromEntries(config.fields.map((field) => [field.name, initialValues?.[field.name] ?? field.defaultValue ?? ""]));
     if (module === "fmla") {
       values.status ||= "Pending review";
       values.source ||= "Manual entry";

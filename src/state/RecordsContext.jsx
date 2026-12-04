@@ -1,9 +1,17 @@
 // Owns shared employee, leave-case, and access-record state for every route.
 // Loads demo/localStorage data, normalizes employee profiles, and persists updates in this browser.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { initialRecords, STORAGE_KEY } from "../data/initialRecords.js";
+import { initialRecords, SITE_LOCATION, SITE_PLANT, STORAGE_KEY } from "../data/initialRecords.js";
 
 const RecordsContext = createContext(null);
+
+function normalizeRecordLocation(module, record) {
+  if (module === "employees") return { ...record, plant: SITE_PLANT, location: SITE_LOCATION };
+  if (["fmla", "std", "ltd"].includes(module) && "workLocation" in record) {
+    return { ...record, workLocation: SITE_LOCATION };
+  }
+  return record;
+}
 
 function completeEmployeeProfiles(records) {
   records.employees = records.employees.map((employee) => {
@@ -12,7 +20,10 @@ function completeEmployeeProfiles(records) {
     const merged = defaults ? { ...defaults, ...employee } : employee;
     if (merged.status === "On leave") merged.status = "LOA";
     if (!merged.lastUKGSyncDate) merged.lastUKGSyncDate = merged.lastUkGSyncDate || "";
-    return merged;
+    return normalizeRecordLocation("employees", merged);
+  });
+  ["fmla", "std", "ltd"].forEach((module) => {
+    records[module] = records[module].map((record) => normalizeRecordLocation(module, record));
   });
   return records;
 }
@@ -54,13 +65,15 @@ export function RecordsProvider({ children }) {
   }, [records]);
 
   const addRecord = useCallback((module, record) => {
-    setRecords((current) => ({ ...current, [module]: [record, ...current[module]] }));
+    setRecords((current) => ({ ...current, [module]: [normalizeRecordLocation(module, record), ...current[module]] }));
   }, []);
 
   const updateRecord = useCallback((module, recordId, changes) => {
     setRecords((current) => ({
       ...current,
-      [module]: current[module].map((record) => record.id === recordId ? { ...record, ...changes } : record),
+      [module]: current[module].map((record) => record.id === recordId
+        ? normalizeRecordLocation(module, { ...record, ...changes })
+        : record),
     }));
   }, []);
 
@@ -80,7 +93,7 @@ export function RecordsProvider({ children }) {
       // Match IDs case-insensitively; merge imports over existing profiles so omitted columns keep their saved values.
       const byId = new Map(current.employees.map((employee) => [employee.id.toLowerCase(), employee]));
       employees.forEach((employee) => {
-        const incoming = employee.status === "On leave" ? { ...employee, status: "LOA" } : employee;
+        const incoming = normalizeRecordLocation("employees", employee.status === "On leave" ? { ...employee, status: "LOA" } : employee);
         byId.set(incoming.id.toLowerCase(), { ...byId.get(incoming.id.toLowerCase()), ...incoming });
       });
       return { ...current, employees: [...byId.values()] };

@@ -48,7 +48,6 @@ export default function EmployeePage() {
   const restoredListState = routeLocation.state?.employeeListState; 
   const [statusFilter, setStatusFilter] = useState(() => restoredListState?.statusFilter || "");// Initialize the status filter state, restoring it from the previous state if available, or defaulting to an empty string (no filter).
   const [departmentFilter, setDepartmentFilter] = useState(() => restoredListState?.departmentFilter || "");
-  const [locationFilter, setLocationFilter] = useState(() => restoredListState?.locationFilter || "");
   const [jobTitleFilter, setJobTitleFilter] = useState(() => restoredListState?.jobTitleFilter || "");
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -65,14 +64,13 @@ export default function EmployeePage() {
     .filter((employee) => matchingIds.has(employee.id)
       && (!statusFilter || employee.status === statusFilter)
       && (!departmentFilter || employee.department === departmentFilter)
-      && (!locationFilter || (employee.location || employee.plant) === locationFilter)
       && (!jobTitleFilter || (employee.jobTitle || employee.positionTitle) === jobTitleFilter))
     .sort((left, right) => {// Sort the filtered employees based on the current sort key and direction. If sorting by manager, it retrieves the manager's name for comparison; otherwise, it compares the values of the specified key directly.
     const leftValue = sort.key === "manager" ? employees.find((candidate) => candidate.id === left.managerEmployeeId)?.name || left.managerName || "" : left[sort.key] || "";
     const rightValue = sort.key === "manager" ? employees.find((candidate) => candidate.id === right.managerEmployeeId)?.name || right.managerName || "" : right[sort.key] || "";
     const comparison = String(leftValue).localeCompare(String(rightValue), undefined, { numeric: true, sensitivity: "base" });
     return sort.direction === "asc" ? comparison : -comparison;
-    }), [employees, matchingIds, statusFilter, departmentFilter, locationFilter, jobTitleFilter, sort]);
+    }), [employees, matchingIds, statusFilter, departmentFilter, jobTitleFilter, sort]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const visibleEmployees = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -80,7 +78,6 @@ export default function EmployeePage() {
   const employeeListState = {
     statusFilter,
     departmentFilter,
-    locationFilter,
     jobTitleFilter,
     sort,
     page: currentPage,
@@ -188,7 +185,7 @@ export default function EmployeePage() {
         subtitle={config.subtitle}
       />
       <StatGrid stats={[
-        { label: "Total employees", value: employees.length, note: "Across all locations", icon: UsersRound },
+        { label: "Total employees", value: employees.length, note: "Cressona workforce", icon: UsersRound },
         { label: "Active employees", value: activeCount, note: "Currently employed", tone: "green", icon: CircleCheck },
         { label: "On leave", value: leaveCount, note: "Across leave modules", tone: "amber", icon: UserRound },
         { label: "HR access", value: hrUsers, note: "Authorized HR users", icon: Building2 },
@@ -221,10 +218,6 @@ export default function EmployeePage() {
             <select className="filter-select" aria-label="Filter by job title" value={jobTitleFilter} onChange={(event) => { setJobTitleFilter(event.target.value); setPage(1); }}>
               <option value="">All job titles</option>
               {[...new Set(employees.map((employee) => employee.jobTitle || employee.positionTitle).filter(Boolean))].sort().map((title) => <option key={title}>{title}</option>)}
-            </select>
-            <select className="filter-select" aria-label="Filter by location" value={locationFilter} onChange={(event) => { setLocationFilter(event.target.value); setPage(1); }}>
-              <option value="">All locations</option>
-              {[...new Set(employees.map((employee) => employee.location || employee.plant).filter(Boolean))].sort().map((location) => <option key={location}>{location}</option>)}
             </select>
             {selectedEmployeeIds.size > 0 && <>
               <button className="text-button" type="button" title="Export all selected employees, including selections outside current filters" onClick={exportSelectedEmployees}><ArrowDownToLine size={13} /> Export selected ({selectedEmployeeIds.size})</button>

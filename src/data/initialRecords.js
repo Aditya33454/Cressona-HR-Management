@@ -1,6 +1,8 @@
 // Holds the sample workforce, access assignments, FMLA/STD/LTD cases, and default LTD calculation rule.
 // Defines module form/table metadata, the localStorage key, and sequential leave-case ID generation.
 export const STORAGE_KEY = "Cressona-hr-records-v2";
+export const SITE_PLANT = "Cressona";
+export const SITE_LOCATION = "Cressona, PA";
 
 export const initialRecords = {
   employees: [
@@ -77,7 +79,7 @@ export const moduleConfig = {
       { name: "workerType", label: "Worker type", type: "select", options: ["FT", "PT", "Contractor"], required: true },
       { name: "employmentType", label: "Employment type", type: "select", options: ["Regular", "Temporary", "Seasonal", "Intern", "Contract"], required: true },
       { name: "department", label: "Department", required: true },
-      { name: "location", label: "Work location", required: true },
+      { name: "location", label: "Work location", defaultValue: SITE_LOCATION, readOnly: true, required: true },
       { name: "status", label: "Employment status", type: "select", options: ["Active", "LOA", "Inactive"], required: true },
       { name: "access", label: "System access", type: "select", options: ["Employee", "HR team", "Administrator"], required: true },
     ],

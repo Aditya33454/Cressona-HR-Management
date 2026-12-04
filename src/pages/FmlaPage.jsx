@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowDownToLine, CalendarDays, Check, ChevronDown, ChevronUp, Clock3, FileText, Mail, Plus, Printer, Search, ShieldCheck, X } from "lucide-react";
-import { newRecordId } from "../data/initialRecords.js";
+import { newRecordId, SITE_LOCATION } from "../data/initialRecords.js";
 import { Button, PageHeader, StatGrid, StatusPill } from "../components/Primitives.jsx";
 import { useRecords } from "../state/RecordsContext.jsx";
 
@@ -43,7 +43,7 @@ const EMPTY_DRAFT = {
   department: "",
   position: "",
   supervisor: "",
-  workLocation: "",
+  workLocation: SITE_LOCATION,
   notes: "",
   signedLetter: "",
   supportingDocuments: [],
@@ -216,7 +216,7 @@ function FmlaForm({ draft, setDraft, employees, onSubmit, onCancel, editing }) {
       department: employee?.department || "",
       position: employee?.jobTitle || employee?.positionTitle || "",
       supervisor: getSupervisorName(employee, employees),
-      workLocation: employee?.location || employee?.plant || "",
+      workLocation: SITE_LOCATION,
     }));
   };
   const filesChanged = (field, files) => setDraft((current) => ({
@@ -235,7 +235,7 @@ function FmlaForm({ draft, setDraft, employees, onSubmit, onCancel, editing }) {
             <InputField label="Department" value={draft.department} onChange={setField("department")} />
             <InputField label="Position" value={draft.position} onChange={setField("position")} />
             <InputField label="Supervisor" value={draft.supervisor} onChange={setField("supervisor")} />
-            <InputField label="Work location" value={draft.workLocation} onChange={setField("workLocation")} />
+            <InputField label="Work location" value={SITE_LOCATION} onChange={() => {}} readOnly />
           </div>
         </section>
 
@@ -426,6 +426,7 @@ export default function FmlaPage() {
       || Boolean(previous?.source?.toLowerCase().includes("prudential") && previous.validationStatus !== "Validated");
     const common = {
       ...draft,
+      workLocation: SITE_LOCATION,
       employeeName: getEmployeeName(employee),
       claimId: draft.claimId.trim(),
       source: editingId ? (previous?.source || "Manual entry") : "Manual entry",

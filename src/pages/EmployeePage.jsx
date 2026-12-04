@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import {
   ArrowDownToLine, ArrowRight, BriefcaseBusiness, Building2, CalendarClock, CalendarDays,
-  CheckCircle2, CircleAlert, Clock3, FileClock, HeartPulse, MapPin, Search, ShieldCheck,
+  CheckCircle2, CircleAlert, Clock3, FileClock, HeartPulse, Search, ShieldCheck,
   UsersRound, X,
 } from "lucide-react";
 import { moduleConfig } from "../data/initialRecords.js";
@@ -246,7 +246,6 @@ export default function EmployeePage() {
   const [search, setSearch] = useState(appSearch || "");
   const [searchOpen, setSearchOpen] = useState(false);
   const [department, setDepartment] = useState("");
-  const [location, setLocation] = useState("");
   const [supervisor, setSupervisor] = useState("");
   const [manager, setManager] = useState("");
   const [status, setStatus] = useState("");
@@ -277,13 +276,12 @@ export default function EmployeePage() {
     const employeeShift = employee.shift || employee.shiftTitle || employee.scheduleType || "";
     return (!search.trim() || employeeMatches(employee, search, employees))
       && (!department || employee.department === department)
-      && (!location || (employee.location || employee.plant || "") === location)
       && (!supervisor || managerId === supervisor)
       && (!manager || managerId === manager)
       && (!status || employeeStatus === status)
       && (!shift || employeeShift === shift)
       && rangeContains(employee.hireDate, dateFrom, dateTo);
-  }), [employees, search, department, location, supervisor, manager, status, shift, dateFrom, dateTo]);
+  }), [employees, search, department, supervisor, manager, status, shift, dateFrom, dateTo]);
   const filteredEmployeeIds = useMemo(() => new Set(filteredEmployees.map((employee) => employee.id)), [filteredEmployees]);
   // Apply the workforce selection to case records by employee ID, then apply the same date window to case start dates.
   const belongsToFilters = (record) => filteredEmployeeIds.has(record.employeeId)
@@ -294,11 +292,6 @@ export default function EmployeePage() {
   const allLeaveRecords = [...fmlaRecords, ...stdRecords, ...ltdRecords];
 
   const departments = countBy(filteredEmployees, (employee) => employee.department || "Unassigned");
-  const allLocations = countBy(filteredEmployees, (employee) => employee.location || employee.plant || "Not specified");
-  const locations = allLocations.length > 6
-    // Keep the donut readable by grouping all locations after the top five into one segment.
-    ? [...allLocations.slice(0, 5), ["Other", allLocations.slice(5).reduce((sum, [, count]) => sum + count, 0)]]
-    : allLocations;
   const shifts = countBy(filteredEmployees, (employee) => employee.shift || employee.shiftTitle || employee.scheduleType || "Not specified");
   const statusCounts = ["Active", "Inactive", "On Leave", "Terminated"]
     .map((label) => [label, filteredEmployees.filter((employee) => statusGroup(employee) === label).length])
@@ -434,12 +427,10 @@ export default function EmployeePage() {
     { label: "Supervisors", value: supervisorsCount, note: "With supervisory flag/reports", icon: UsersRound },
     { label: "Managers", value: managerCount, note: "Managerial roles / direct reports", icon: BriefcaseBusiness },
     { label: "Leaders", value: filteredEmployees.filter((employee) => employee.leaderFlag).length, note: "Leader flag assigned", icon: ShieldCheck },
-    { label: "Locations", value: new Set(filteredEmployees.map((employee) => employee.location || employee.plant).filter(Boolean)).size, note: "Sites in selection", icon: MapPin },
   ];
 
   function resetFilters() {
     setDepartment("");
-    setLocation("");
     setSupervisor("");
     setManager("");
     setStatus("");
@@ -458,7 +449,7 @@ export default function EmployeePage() {
     navigate(`/employees/maintenance/${encodeURIComponent(employee.id)}`);
   }
 
-  const filtersActive = Boolean(department || location || supervisor || manager || status || shift || dateFrom || dateTo);
+  const filtersActive = Boolean(department || supervisor || manager || status || shift || dateFrom || dateTo);
   const statusOptions = [
     { value: "Active", label: "Active" },
     { value: "Inactive", label: "Inactive" },
@@ -510,7 +501,6 @@ export default function EmployeePage() {
         </div>
         <div className="workforce-filter-grid">
           <FilterSelect label="Department" value={department} onChange={setDepartment} options={[...new Set(employees.map((employee) => employee.department).filter(Boolean))].sort().map((value) => ({ value, label: value }))} />
-          <FilterSelect label="Location" value={location} onChange={setLocation} options={[...new Set(employees.map((employee) => employee.location || employee.plant).filter(Boolean))].sort().map((value) => ({ value, label: value }))} />
           <FilterSelect label="Supervisor" value={supervisor} onChange={setSupervisor} options={supervisorOptions} />
           <FilterSelect label="Manager" value={manager} onChange={setManager} options={managerOptions} />
           <FilterSelect label="Status" value={status} onChange={setStatus} options={statusOptions} />
@@ -559,10 +549,6 @@ export default function EmployeePage() {
           <article className="panel workforce-chart-card workforce-chart-card--wide">
             <div className="panel-header"><div><h3 className="panel-title">Employees by department</h3><p className="panel-subtitle">Headcount across the largest organizational groups.</p></div></div>
             <HorizontalBars rows={departments.slice(0, 8)} />
-          </article>
-          <article className="panel workforce-chart-card">
-            <div className="panel-header"><div><h3 className="panel-title">Employees by location</h3><p className="panel-subtitle">Workforce distribution by site.</p></div></div>
-            <DonutChart title="Employees by location" rows={locations} />
           </article>
           <article className="panel workforce-chart-card">
             <div className="panel-header"><div><h3 className="panel-title">Employees by status</h3><p className="panel-subtitle">Employment status overview.</p></div></div>

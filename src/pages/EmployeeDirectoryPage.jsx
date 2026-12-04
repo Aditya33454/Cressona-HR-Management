@@ -76,11 +76,6 @@ export default function EmployeeDirectoryPage() {
     () => restoredDirectoryState?.jobTitle || ""
   );
 
-  // Location filter
-  const [location, setLocation] = useState(
-    () => restoredDirectoryState?.location || ""
-  );
-
   // Shift filter
   const [shift, setShift] = useState(
     () => restoredDirectoryState?.shift || ""
@@ -169,10 +164,6 @@ const employees = useMemo(() =>
       && (!jobTitle ||
         (employee.jobTitle || employee.positionTitle) === jobTitle)
 
-      // Filter by location
-      && (!location ||
-        (employee.location || employee.plant) === location)
-
       // Filter by shift
       && (!shift ||
         (employee.shiftTitle || employee.shift) === shift)
@@ -235,7 +226,6 @@ const employees = useMemo(() =>
     status,
     department,
     jobTitle,
-    location,
     shift,
     payGroup,
     managerId,
@@ -261,14 +251,13 @@ const visibleEmployees = employees.slice(
   currentPage * pageSize
 );
   const directoryState = {
-    status, department, jobTitle, location, shift, payGroup, managerId, supervisorFilterId,
+    status, department, jobTitle, shift, payGroup, managerId, supervisorFilterId,
     hireAfter, hireBefore, sort, view, page: currentPage, scrollY: window.scrollY,
   };
   const filterOptions = {
     department: options("department"),
     jobTitle: options("jobTitle", "positionTitle"),
     status: options("status"),
-    location: [...new Set(records.employees.map((employee) => employee.location || employee.plant).filter(Boolean))].sort(),
     shift: [...new Set(records.employees.map((employee) => employee.shiftTitle || employee.shift).filter(Boolean))].sort(),
     payGroup: options("payGroup"),
   };
@@ -331,7 +320,6 @@ const visibleEmployees = employees.slice(
           <label>Department<select className="filter-select" value={department} onChange={setFilter(setDepartment)}><option value="">All departments</option>{filterOptions.department.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Job title<select className="filter-select" value={jobTitle} onChange={setFilter(setJobTitle)}><option value="">All job titles</option>{filterOptions.jobTitle.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Status<select className="filter-select" value={status} onChange={setFilter(setStatus)}><option value="">All statuses</option>{filterOptions.status.map((value) => <option key={value}>{value}</option>)}</select></label>
-          <label>Location<select className="filter-select" value={location} onChange={setFilter(setLocation)}><option value="">All locations</option>{filterOptions.location.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Shift<select className="filter-select" value={shift} onChange={setFilter(setShift)}><option value="">All shifts</option>{filterOptions.shift.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Pay group<select className="filter-select" value={payGroup} onChange={setFilter(setPayGroup)}><option value="">All pay groups</option>{filterOptions.payGroup.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Manager<select className="filter-select" value={managerId} onChange={setFilter(setManagerId)}><option value="">All managers</option>{managers.map((value) => <option key={value.id} value={value.id}>{getEmployeeName(value)}</option>)}</select></label>

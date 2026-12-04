@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowDownToLine, CalendarClock, Check, ChevronDown, ChevronUp, Clock3, FileText, Mail, Plus, Printer, Search, ShieldCheck, X } from "lucide-react";
-import { newRecordId } from "../data/initialRecords.js";
+import { newRecordId, SITE_LOCATION } from "../data/initialRecords.js";
 import { Button, PageHeader, StatGrid, StatusPill } from "../components/Primitives.jsx";
 import { useRecords } from "../state/RecordsContext.jsx";
 
@@ -410,6 +410,7 @@ export default function StdPage() {
     const isPrudential = previous?.source?.toLowerCase().includes("prudential");
     const shared = {
       ...draft,
+      workLocation: SITE_LOCATION,
       claimId: draft.claimId.trim(),
       employeeName: employeeName(employee),
       loaType: draft.loaType,
@@ -603,7 +604,7 @@ export default function StdPage() {
               <Field label="Position" value={draft.position} onChange={(value) => setDraft((current) => ({ ...current, position: value }))} />
               <Field label="Supervisor" value={draft.supervisor} onChange={(value) => setDraft((current) => ({ ...current, supervisor: value }))} />
               <Field label="Cost center" value={draft.costCenter} onChange={(value) => setDraft((current) => ({ ...current, costCenter: value }))} />
-              <Field label="Work location" value={draft.workLocation} onChange={(value) => setDraft((current) => ({ ...current, workLocation: value }))} />
+              <Field label="Work location" value={SITE_LOCATION} readOnly onChange={() => {}} />
               <Field label="Employment status" value={draft.employmentStatus} onChange={(value) => setDraft((current) => ({ ...current, employmentStatus: value }))} />
             </div></section>
             <section className="fmla-form-section"><h3>STD case information</h3><div className="fmla-fields">
